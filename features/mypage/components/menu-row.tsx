@@ -1,24 +1,23 @@
-import { Text, TouchableOpacity, View } from 'react-native';
-import { MenuChevronIcon } from './menu-chevron-icon';
+import { Pressable, Text, View } from "react-native";
+import { MenuChevronIcon } from "./menu-chevron-icon";
 
-type Props = {
+type MenuRowProps = {
   label: string;
   value?: string;
-  onPress: () => void;
+  onPress?: () => void;
   danger?: boolean;
 };
 
-export function MenuRow({ label, value, onPress, danger }: Props) {
+export function MenuRow({ label, value, onPress, danger }: MenuRowProps) {
   return (
-    <TouchableOpacity
+    <Pressable
       className="flex-row items-center justify-between px-4"
       style={{ height: 52 }}
       onPress={onPress}
-      activeOpacity={0.6}
     >
       <Text
         className={`typo-body-1-normal-medium ${
-          danger ? 'text-status-negative-normal' : 'text-label-normal'
+          danger ? "text-status-negative-normal" : "text-label-normal"
         }`}
         style={{ letterSpacing: -0.16 }}
       >
@@ -30,8 +29,8 @@ export function MenuRow({ label, value, onPress, danger }: Props) {
             {value}
           </Text>
         )}
-        <MenuChevronIcon color={danger ? '#ff5249' : '#73798C'} />
+        {onPress && <MenuChevronIcon color={danger ? "#ff5249" : "#73798C"} />}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
