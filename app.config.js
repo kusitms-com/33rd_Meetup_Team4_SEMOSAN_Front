@@ -29,6 +29,7 @@ const config = {
       UIBackgroundModes: ["remote-notification"],
 
       ITSAppUsesNonExemptEncryption: false,
+      FirebaseAnalyticsDebugEnabled: true,
     },
   },
   locales: {
