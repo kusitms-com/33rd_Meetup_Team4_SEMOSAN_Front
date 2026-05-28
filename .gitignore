@@ -46,3 +46,5 @@ app-example
 /android
 .claude/
 *.ipa
+# Firebase config
+ios/semosan/GoogleService-Info.plist
