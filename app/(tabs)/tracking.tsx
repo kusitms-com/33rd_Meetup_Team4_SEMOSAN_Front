@@ -46,6 +46,7 @@ import {
   useTrackingSocket,
 } from "@/features/tracking/hooks/use-tracking-socket";
 import { parseCoursePolyline } from "@/features/tracking/utils/parse-course-polyline";
+import { getCenterCoordinate } from "@/utils/get-center-coordinate";
 import {
   setLocationTaskCallback,
   startLocationTask,
@@ -261,6 +262,11 @@ export default function TrackingScreen() {
   const courseCoords = useMemo(
     () => parseCoursePolyline(courseDetail?.polyline),
     [courseDetail?.polyline],
+  );
+
+  const courseCenter = useMemo(
+    () => getCenterCoordinate(courseCoords),
+    [courseCoords],
   );
 
   // 마커 Y 비율: 0.0(바 상단/정상) ~ 1.0(바 하단/출발)
@@ -816,8 +822,8 @@ export default function TrackingScreen() {
           ref={mapRef}
           style={styles.map}
           camera={{
-            latitude: 37.4449,
-            longitude: 126.9636,
+            latitude: courseCenter?.latitude || 37.4449,
+            longitude: courseCenter?.longitude || 126.9636,
             zoom: 12,
           }}
         >
