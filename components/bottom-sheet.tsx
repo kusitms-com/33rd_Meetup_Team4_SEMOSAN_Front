@@ -22,7 +22,8 @@ type Props = {
   showTabs?: boolean;
   scrollEnabled?: boolean;
   onDetailOpenChange?: (isOpen: boolean) => void;
-  closeSelectedToken?: number;
+  selectedCard?: GetUserHikingMountainRecordResponse | null;
+  onSelectedCardChange?: (card: GetUserHikingMountainRecordResponse | null) => void;
 };
 
 const TABS: Tab[] = ["내 기록", "큐레이션"];
@@ -37,7 +38,8 @@ export default function BottomSheet({
   showTabs = true,
   scrollEnabled = false,
   onDetailOpenChange,
-  closeSelectedToken,
+  selectedCard = null,
+  onSelectedCardChange,
 }: Props) {
   const router = useRouter();
   const [internalTab, setInternalTab] = useState<Tab>("내 기록");
@@ -47,18 +49,9 @@ export default function BottomSheet({
     onTabChange?.(tab);
   };
 
-  const [selectedCard, setSelectedCard] =
-    useState<GetUserHikingMountainRecordResponse | null>(null);
-
   useEffect(() => {
     onDetailOpenChange?.(selectedCard !== null);
   }, [onDetailOpenChange, selectedCard]);
-
-  useEffect(() => {
-    if (closeSelectedToken !== undefined) {
-      setSelectedCard(null);
-    }
-  }, [closeSelectedToken]);
 
   const { data: mountainRecords } = useMyMountainRecords(
     selectedCard?.mountainId,
@@ -153,7 +146,7 @@ export default function BottomSheet({
                       card={card}
                       onPress={() => {
                         onCardSelect?.(card.mountainId ?? 0);
-                        setSelectedCard(card);
+                        onSelectedCardChange?.(card);
                       }}
                     />
                   ))}

@@ -24,6 +24,7 @@ import {
   useMountainsMap,
 } from "@/features/mountains/hooks/use-mountains-map";
 import { useProfile } from "@/features/mypage/hooks/use-profile";
+import { GetUserHikingMountainRecordResponse } from "@/types/api.generated";
 import {
   NaverMapMarkerOverlay,
   NaverMapView,
@@ -34,7 +35,13 @@ import {
   requestForegroundPermissionsAsync,
 } from "expo-location";
 import { router } from "expo-router";
-import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Animated, {
   interpolate,
@@ -76,6 +83,12 @@ export const MapHomeView = forwardRef<MapHomeViewRef, MapHomeViewProps>(
     const [selectedMountainId, setSelectedMountainId] = useState<number | null>(
       null,
     );
+    const [selectedCard, setSelectedCard] =
+      useState<GetUserHikingMountainRecordResponse | null>(null);
+
+    useEffect(() => {
+      setSelectedCard(null);
+    }, [closeSelectedToken]);
     const { data: mapData } = useMountainsMap(bbox);
     const hasRecords = mapData?.hasHikingRecord ?? false;
     const snapExpanded = hasRecords
@@ -166,7 +179,14 @@ export const MapHomeView = forwardRef<MapHomeViewRef, MapHomeViewProps>(
                     anchor={
                       mountain.visited ? { x: 0.2, y: 1 } : { x: 0.5, y: 0.5 }
                     }
-                    onTap={() => router.push(`/mountains/${mountain.id}`)}
+                    onTap={() => {
+                      const card = myMountains.find(
+                        (m) => m.mountainId === mountain.id,
+                      );
+                      if (!card) return;
+                      setSelectedMountainId(mountain.id);
+                      setSelectedCard(card);
+                    }}
                   >
                     <View
                       collapsable={false}
@@ -258,7 +278,8 @@ export const MapHomeView = forwardRef<MapHomeViewRef, MapHomeViewProps>(
                 scrollEnabled={scrollEnabled}
                 onCardSelect={(id) => setSelectedMountainId(Number(id))}
                 onDetailOpenChange={handleDetailOpenChange}
-                closeSelectedToken={closeSelectedToken}
+                selectedCard={selectedCard}
+                onSelectedCardChange={setSelectedCard}
               />
             ) : (
               <NoRecordBottomSheet
